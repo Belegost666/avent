@@ -1,0 +1,789 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="theme-color" content="#0a070d" />
+  <title>Calendrier Décembre 2026</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0a070d;
+      --surface: #15101b;
+      --border: rgba(255, 255, 255, 0.08);
+      --crimson: #e11d48;
+      --crimson-dark: #9f1239;
+      --gold: #f59e0b;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background-color: var(--bg);
+      color: #f8fafc;
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-image: radial-gradient(circle at 50% 0%, rgba(159, 18, 57, 0.24) 0%, transparent 55%);
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: manipulation;
+    }
+
+    .font-serif-title {
+      font-family: 'Cinzel', serif;
+    }
+
+    .app-shell {
+      height: 100%;
+      height: 100dvh;
+      max-width: 440px;
+      margin: 0 auto;
+      padding: calc(12px + env(safe-area-inset-top)) 16px calc(14px + env(safe-area-inset-bottom));
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    /* Dés 3D */
+    .scene {
+      width: 78px;
+      height: 78px;
+      perspective: 600px;
+    }
+
+    .cube {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      transform-style: preserve-3d;
+      transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+      transform: rotateX(-16deg) rotateY(22deg);
+    }
+
+    .cube.rolling {
+      animation: tumble 0.55s infinite linear;
+    }
+
+    @keyframes tumble {
+      0% { transform: rotateX(0deg) rotateY(0deg) rotateZ(0deg); }
+      50% { transform: rotateX(190deg) rotateY(240deg) rotateZ(90deg); }
+      100% { transform: rotateX(360deg) rotateY(360deg) rotateZ(360deg); }
+    }
+
+    .cube__face {
+      position: absolute;
+      width: 78px;
+      height: 78px;
+      border-radius: 16px;
+      display: grid;
+      place-items: center;
+      backface-visibility: hidden;
+    }
+
+    .dice-classic .cube__face {
+      background: linear-gradient(145deg, #ffffff 0%, #e4e4e7 100%);
+      border: 1px solid #ffffff;
+      box-shadow: inset 0 -3px 6px rgba(0, 0, 0, 0.14), 0 4px 10px rgba(0, 0, 0, 0.45);
+    }
+
+    .dice-mult .cube__face {
+      background: linear-gradient(145deg, #be123c 0%, #881337 100%);
+      border: 1px solid rgba(251, 113, 133, 0.45);
+      box-shadow: inset 0 -3px 8px rgba(0, 0, 0, 0.4), 0 4px 12px rgba(225, 29, 72, 0.3);
+      color: #fef3c7;
+      font-family: 'Cinzel', serif;
+      font-weight: 700;
+      font-size: 1.5rem;
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.5);
+    }
+
+    .face-1 { transform: rotateY(0deg) translateZ(39px); }
+    .face-2 { transform: rotateY(90deg) translateZ(39px); }
+    .face-3 { transform: rotateX(90deg) translateZ(39px); }
+    .face-4 { transform: rotateX(-90deg) translateZ(39px); }
+    .face-5 { transform: rotateY(-90deg) translateZ(39px); }
+    .face-6 { transform: rotateY(180deg) translateZ(39px); }
+
+    .pips {
+      width: 100%;
+      height: 100%;
+      padding: 13px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      grid-template-rows: repeat(3, 1fr);
+      place-items: center;
+    }
+
+    .pip {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: #18181b;
+      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.6);
+    }
+
+    .pip.red {
+      background: #be123c;
+    }
+
+    /* Bouton principal */
+    .btn-primary {
+      background: linear-gradient(135deg, var(--crimson) 0%, var(--crimson-dark) 100%);
+      box-shadow: 0 8px 20px -4px rgba(225, 29, 72, 0.45);
+      transition: transform 0.12s ease, opacity 0.15s ease;
+    }
+
+    .btn-primary:active:not(:disabled) {
+      transform: scale(0.97);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.45;
+      box-shadow: none;
+    }
+
+    /* Calendrier compact */
+    .cal-cell {
+      aspect-ratio: 1 / 1;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 2px;
+      transition: border-color 0.15s ease, background 0.15s ease, transform 0.1s ease;
+    }
+
+    .cal-cell:active {
+      transform: scale(0.94);
+    }
+
+    .cal-cell.selected {
+      border-color: var(--crimson);
+      background: rgba(225, 29, 72, 0.16);
+      box-shadow: 0 0 0 1px var(--crimson);
+    }
+
+    .cal-cell.done {
+      background: rgba(16, 185, 129, 0.14);
+      border-color: rgba(16, 185, 129, 0.35);
+    }
+
+    .cal-cell.pending {
+      background: rgba(245, 158, 11, 0.12);
+      border-color: rgba(245, 158, 11, 0.35);
+    }
+
+    .cal-cell.christmas {
+      border-color: rgba(245, 158, 11, 0.55);
+    }
+
+    /* Modal Pop-up */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(6, 4, 9, 0.88);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s ease;
+    }
+
+    .modal-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 340px;
+      background: #16101d;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 24px;
+      padding: 28px 22px 24px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75);
+      transform: scale(0.93) translateY(8px);
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .modal-backdrop.open .modal-card {
+      transform: scale(1) translateY(0);
+    }
+  </style>
+</head>
+<body>
+
+  <main class="app-shell">
+    <!-- En-tête minimaliste : uniquement la date -->
+    <header class="flex items-center justify-between pt-1">
+      <button id="prev-day" type="button" class="w-10 h-10 rounded-full bg-white/5 border border-white/10 flex items-center justify-center text-zinc-300 active:scale-90 transition" aria-label="Jour précédent">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+      </button>
+
+      <h1 id="header-date" class="font-serif-title text-lg font-bold tracking-wide text-zinc-100 text-center">
+        Mardi 1 Décembre
+      </h1>
+
+      <button id="next-day" type="button" class="w-10 h-10 rounded-full bg-white/5 border border-white/10 flex items-center justify-center text-zinc-300 active:scale-90 transition" aria-label="Jour suivant">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+      </button>
+    </header>
+
+    <!-- Zone centrale : Les 3 dés + Résultat + Bouton unique -->
+    <section class="flex flex-col items-center justify-center my-auto py-2">
+      <div class="flex items-center justify-center gap-4">
+        <!-- Dé 1 -->
+        <div class="scene">
+          <div id="die-1" class="cube dice-classic"></div>
+        </div>
+        <!-- Dé 2 -->
+        <div class="scene">
+          <div id="die-2" class="cube dice-classic"></div>
+        </div>
+        <!-- Séparateur -->
+        <span class="text-rose-400/80 font-bold text-xl select-none">×</span>
+        <!-- Dé Multiplicateur -->
+        <div class="scene">
+          <div id="die-mult" class="cube dice-mult"></div>
+        </div>
+      </div>
+
+      <!-- Affichage discret du résultat -->
+      <div class="h-12 flex items-center justify-center mt-4">
+        <div id="result-display" class="text-center opacity-0 transition-opacity duration-300">
+          <span id="result-minutes" class="font-serif-title text-3xl font-bold text-amber-300 tracking-wide">0 min</span>
+        </div>
+      </div>
+
+      <!-- Bouton principal unique -->
+      <button id="main-btn" type="button" class="btn-primary w-full max-w-[280px] py-3.5 px-6 rounded-2xl font-semibold text-base text-white tracking-wide mt-1">
+        Lancer les dés
+      </button>
+    </section>
+
+    <!-- Calendrier historique compact -->
+    <section class="bg-[#130e19] border border-white/8 rounded-2xl p-3">
+      <div class="grid grid-cols-7 gap-1 text-center text-[10px] font-semibold uppercase tracking-wider text-zinc-500 mb-1.5">
+        <div>L</div><div>M</div><div>M</div><div>J</div><div>V</div><div>S</div><div>D</div>
+      </div>
+      <div id="calendar-grid" class="grid grid-cols-7 gap-1">
+        <!-- Généré par JS -->
+      </div>
+    </section>
+  </main>
+
+  <!-- Pop-up Chronomètre -->
+  <div id="timer-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="timer-display">
+    <div class="modal-card flex flex-col items-center text-center">
+      <!-- Anneau circulaire de progression -->
+      <div class="relative w-44 h-44 flex items-center justify-center mb-6">
+        <svg class="w-full h-full -rotate-90" viewBox="0 0 120 120">
+          <circle cx="60" cy="60" r="52" fill="none" stroke="rgba(255,255,255,0.07)" stroke-width="6" />
+          <circle id="timer-ring" cx="60" cy="60" r="52" fill="none" stroke="#e11d48" stroke-width="6" stroke-linecap="round"
+            stroke-dasharray="326.72" stroke-dashoffset="0" style="transition: stroke-dashoffset 0.25s linear;" />
+        </svg>
+        <div class="absolute inset-0 flex flex-col items-center justify-center">
+          <span id="timer-display" class="font-mono text-4xl font-bold text-white tracking-tight">00:00</span>
+        </div>
+      </div>
+
+      <!-- Boutons Démarrer et Passer uniquement -->
+      <div class="w-full flex flex-col gap-2.5">
+        <button id="timer-start-btn" type="button" class="btn-primary w-full py-3.5 rounded-xl font-semibold text-base text-white">
+          Démarrer
+        </button>
+        <button id="timer-skip-btn" type="button" class="w-full py-2.5 rounded-xl font-medium text-sm text-zinc-400 hover:text-zinc-200 bg-white/5 active:scale-95 transition">
+          Passer
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      const STORAGE_KEY = 'avent_2026_mobile_v2';
+      // Samedis 5, 12, 19 décembre + 25 décembre forcés sur x3
+      const FORCED_X3_DAYS = new Set([5, 12, 19, 25]);
+      const WEEKDAYS_FR = ['Dimanche', 'Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi'];
+      const RING_CIRCUMFERENCE = 2 * Math.PI * 52; // ~326.72
+
+      // Faces du dé multiplicateur : 3x [x1], 2x [x2], 1x [x3]
+      const MULT_FACES = [
+        { face: 1, val: 1, label: '×1' },
+        { face: 2, val: 2, label: '×2' },
+        { face: 3, val: 1, label: '×1' },
+        { face: 4, val: 3, label: '×3' },
+        { face: 5, val: 2, label: '×2' },
+        { face: 6, val: 1, label: '×1' }
+      ];
+
+      // Orientations 3D exactes pour chaque face (1 à 6)
+      const ROTATIONS = {
+        1: 'rotateX(0deg) rotateY(0deg)',
+        2: 'rotateX(0deg) rotateY(-90deg)',
+        3: 'rotateX(-90deg) rotateY(0deg)',
+        4: 'rotateX(90deg) rotateY(0deg)',
+        5: 'rotateX(0deg) rotateY(90deg)',
+        6: 'rotateX(0deg) rotateY(180deg)'
+      };
+
+      // Détermine le jour initial (1er à 25 décembre)
+      const now = new Date();
+      let currentDay = (now.getMonth() === 11 && now.getDate() >= 1 && now.getDate() <= 25)
+        ? now.getDate()
+        : 1;
+
+      let records = loadRecords();
+      let isRolling = false;
+
+      // État précis du chronomètre (basé sur Date.now() pour éviter toute dérive mobile)
+      let timerTotalSec = 0;
+      let timerRemainingMs = 0;
+      let timerEndTimestamp = null;
+      let timerRunning = false;
+      let timerInterval = null;
+      let wakeLock = null;
+
+      // Références DOM
+      const headerDateEl = document.getElementById('header-date');
+      const prevDayBtn = document.getElementById('prev-day');
+      const nextDayBtn = document.getElementById('next-day');
+      const die1El = document.getElementById('die-1');
+      const die2El = document.getElementById('die-2');
+      const dieMultEl = document.getElementById('die-mult');
+      const resultDisplayEl = document.getElementById('result-display');
+      const resultMinutesEl = document.getElementById('result-minutes');
+      const mainBtn = document.getElementById('main-btn');
+      const calendarGridEl = document.getElementById('calendar-grid');
+
+      const timerModal = document.getElementById('timer-modal');
+      const timerDisplayEl = document.getElementById('timer-display');
+      const timerRingEl = document.getElementById('timer-ring');
+      const timerStartBtn = document.getElementById('timer-start-btn');
+      const timerSkipBtn = document.getElementById('timer-skip-btn');
+
+      function loadRecords() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return {};
+          const parsed = JSON.parse(raw);
+          return (parsed && typeof parsed === 'object') ? parsed : {};
+        } catch (e) {
+          return {};
+        }
+      }
+
+      function saveRecords() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+        } catch (e) {
+          // Ignore les erreurs en navigation privée stricte
+        }
+      }
+
+      // Construction visuelle des dés
+      function buildClassicDie(el) {
+        const pipMap = {
+          1: [4],
+          2: [2, 6],
+          3: [2, 4, 6],
+          4: [0, 2, 6, 8],
+          5: [0, 2, 4, 6, 8],
+          6: [0, 2, 3, 5, 6, 8]
+        };
+
+        el.innerHTML = '';
+        for (let f = 1; f <= 6; f++) {
+          const face = document.createElement('div');
+          face.className = `cube__face face-${f}`;
+          const grid = document.createElement('div');
+          grid.className = 'pips';
+
+          for (let i = 0; i < 9; i++) {
+            const cell = document.createElement('span');
+            if (pipMap[f].includes(i)) {
+              cell.className = (f === 1 || f === 4) ? 'pip red' : 'pip';
+            }
+            grid.appendChild(cell);
+          }
+          face.appendChild(grid);
+          el.appendChild(face);
+        }
+      }
+
+      function buildMultDie(el) {
+        el.innerHTML = '';
+        MULT_FACES.forEach((item) => {
+          const face = document.createElement('div');
+          face.className = `cube__face face-${item.face}`;
+          face.textContent = item.label;
+          el.appendChild(face);
+        });
+      }
+
+      // Entier aléatoire cryptographiquement sûr
+      function randInt(min, max) {
+        const range = max - min + 1;
+        if (window.crypto && window.crypto.getRandomValues) {
+          const array = new Uint32Array(1);
+          window.crypto.getRandomValues(array);
+          return min + (array[0] % range);
+        }
+        return Math.floor(Math.random() * range) + min;
+      }
+
+      // Gestion du Wake Lock (garde l'écran allumé pendant le chrono)
+      async function requestWakeLock() {
+        try {
+          if ('wakeLock' in navigator && !wakeLock) {
+            wakeLock = await navigator.wakeLock.request('screen');
+            wakeLock.addEventListener('release', () => {
+              wakeLock = null;
+            });
+          }
+        } catch (e) {
+          // Non supporté ou batterie faible
+        }
+      }
+
+      async function releaseWakeLock() {
+        try {
+          if (wakeLock) {
+            await wakeLock.release();
+            wakeLock = null;
+          }
+        } catch (e) {
+          wakeLock = null;
+        }
+      }
+
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible' && timerRunning) {
+          requestWakeLock();
+          tickTimer();
+        }
+      });
+
+      // Mise à jour de l'interface du jour sélectionné
+      function renderDay() {
+        const dateObj = new Date(2026, 11, currentDay);
+        const dayName = WEEKDAYS_FR[dateObj.getDay()];
+        headerDateEl.textContent = `${dayName} ${currentDay} Décembre`;
+
+        prevDayBtn.style.opacity = currentDay <= 1 ? '0.3' : '1';
+        prevDayBtn.disabled = currentDay <= 1;
+        nextDayBtn.style.opacity = currentDay >= 25 ? '0.3' : '1';
+        nextDayBtn.disabled = currentDay >= 25;
+
+        const rec = records[currentDay];
+
+        if (!rec) {
+          die1El.style.transform = 'rotateX(-16deg) rotateY(22deg)';
+          die2El.style.transform = 'rotateX(-16deg) rotateY(-22deg)';
+          dieMultEl.style.transform = 'rotateX(-16deg) rotateY(22deg)';
+          resultDisplayEl.classList.add('opacity-0');
+          mainBtn.textContent = 'Lancer les dés';
+          mainBtn.disabled = false;
+        } else if (rec.step === 'rolled_classic') {
+          die1El.style.transform = ROTATIONS[rec.d1];
+          die2El.style.transform = ROTATIONS[rec.d2];
+          dieMultEl.style.transform = 'rotateX(-16deg) rotateY(22deg)';
+          resultMinutesEl.textContent = `${rec.d1 + rec.d2} × ?`;
+          resultDisplayEl.classList.remove('opacity-0');
+          mainBtn.textContent = 'Lancer le multiplicateur';
+          mainBtn.disabled = false;
+        } else if (rec.step === 'complete') {
+          die1El.style.transform = ROTATIONS[rec.d1];
+          die2El.style.transform = ROTATIONS[rec.d2];
+          dieMultEl.style.transform = ROTATIONS[rec.multFace];
+          resultMinutesEl.textContent = `${rec.totalMinutes} min`;
+          resultDisplayEl.classList.remove('opacity-0');
+          mainBtn.textContent = rec.done ? 'Relancer le chrono' : 'Lancer le chrono';
+          mainBtn.disabled = false;
+        }
+
+        renderCalendar();
+      }
+
+      // Action du bouton principal unique
+      function handleMainAction() {
+        if (isRolling) return;
+        const rec = records[currentDay];
+
+        if (!rec) {
+          rollClassicDice();
+        } else if (rec.step === 'rolled_classic') {
+          rollMultiplierDie();
+        } else if (rec.step === 'complete') {
+          openTimerPopup(rec.totalMinutes);
+        }
+      }
+
+      // Étape 1 : Lancer des deux dés classiques
+      function rollClassicDice() {
+        isRolling = true;
+        mainBtn.disabled = true;
+        resultDisplayEl.classList.add('opacity-0');
+
+        die1El.classList.add('rolling');
+        die2El.classList.add('rolling');
+
+        const d1 = randInt(1, 6);
+        const d2 = randInt(1, 6);
+
+        setTimeout(() => {
+          die1El.classList.remove('rolling');
+          die2El.classList.remove('rolling');
+
+          die1El.style.transform = ROTATIONS[d1];
+          die2El.style.transform = ROTATIONS[d2];
+
+          records[currentDay] = {
+            step: 'rolled_classic',
+            d1,
+            d2
+          };
+          saveRecords();
+
+          resultMinutesEl.textContent = `${d1 + d2} × ?`;
+          resultDisplayEl.classList.remove('opacity-0');
+
+          isRolling = false;
+          mainBtn.textContent = 'Lancer le multiplicateur';
+          mainBtn.disabled = false;
+        }, 750);
+      }
+
+      // Étape 2 : Lancer du dé multiplicateur
+      function rollMultiplierDie() {
+        isRolling = true;
+        mainBtn.disabled = true;
+        dieMultEl.classList.add('rolling');
+
+        let chosen;
+        if (FORCED_X3_DAYS.has(currentDay)) {
+          // Face 4 = x3
+          chosen = MULT_FACES.find(m => m.val === 3);
+        } else {
+          const idx = randInt(0, MULT_FACES.length - 1);
+          chosen = MULT_FACES[idx];
+        }
+
+        setTimeout(() => {
+          dieMultEl.classList.remove('rolling');
+          dieMultEl.style.transform = ROTATIONS[chosen.face];
+
+          const rec = records[currentDay];
+          const totalMinutes = (rec.d1 + rec.d2) * chosen.val;
+
+          records[currentDay] = {
+            step: 'complete',
+            d1: rec.d1,
+            d2: rec.d2,
+            multFace: chosen.face,
+            multVal: chosen.val,
+            totalMinutes,
+            done: false
+          };
+          saveRecords();
+
+          resultMinutesEl.textContent = `${totalMinutes} min`;
+          resultDisplayEl.classList.remove('opacity-0');
+
+          isRolling = false;
+          mainBtn.textContent = 'Lancer le chrono';
+          mainBtn.disabled = false;
+          renderCalendar();
+
+          // Ouvre automatiquement le pop-up chrono juste après avoir vu le résultat
+          setTimeout(() => {
+            openTimerPopup(totalMinutes);
+          }, 550);
+        }, 750);
+      }
+
+      // Calendrier historique compact (aucun indice sur x3)
+      function renderCalendar() {
+        calendarGridEl.innerHTML = '';
+
+        // 1er Décembre 2026 est un Mardi -> 1 case vide avant (Lundi)
+        const emptyBefore = document.createElement('div');
+        calendarGridEl.appendChild(emptyBefore);
+
+        for (let day = 1; day <= 25; day++) {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          const rec = records[day];
+
+          let classes = 'cal-cell';
+          if (day === currentDay) classes += ' selected';
+          if (day === 25) classes += ' christmas';
+
+          if (rec && rec.step === 'complete') {
+            classes += rec.done ? ' done' : ' pending';
+          }
+
+          btn.className = classes;
+
+          const daySpan = document.createElement('span');
+          daySpan.className = `text-[11px] font-bold leading-none ${day === 25 ? 'text-amber-300' : 'text-zinc-200'}`;
+          daySpan.textContent = day;
+          btn.appendChild(daySpan);
+
+          if (rec && rec.step === 'complete') {
+            const minSpan = document.createElement('span');
+            minSpan.className = `text-[9px] font-semibold mt-0.5 leading-none ${rec.done ? 'text-emerald-400' : 'text-amber-300'}`;
+            minSpan.textContent = `${rec.totalMinutes}m`;
+            btn.appendChild(minSpan);
+          } else {
+            const dotSpan = document.createElement('span');
+            dotSpan.className = 'text-[9px] text-transparent mt-0.5 leading-none select-none';
+            dotSpan.textContent = '-';
+            btn.appendChild(dotSpan);
+          }
+
+          btn.addEventListener('click', () => {
+            if (isRolling) return;
+            currentDay = day;
+            renderDay();
+          });
+
+          calendarGridEl.appendChild(btn);
+        }
+      }
+
+      // Pop-up Chronomètre
+      function openTimerPopup(minutes) {
+        stopTimerInterval();
+        timerTotalSec = minutes * 60;
+        timerRemainingMs = timerTotalSec * 1000;
+        timerEndTimestamp = null;
+        timerRunning = false;
+        timerStartBtn.textContent = 'Démarrer';
+        updateTimerUI();
+        timerModal.classList.add('open');
+      }
+
+      function closeTimerPopup(markAsDone) {
+        stopTimerInterval();
+        releaseWakeLock();
+        timerRunning = false;
+        timerEndTimestamp = null;
+        timerModal.classList.remove('open');
+
+        if (markAsDone && records[currentDay]) {
+          records[currentDay].done = true;
+          saveRecords();
+          renderDay();
+        }
+      }
+
+      function stopTimerInterval() {
+        if (timerInterval) {
+          clearInterval(timerInterval);
+          timerInterval = null;
+        }
+      }
+
+      function updateTimerUI() {
+        const remainingSec = Math.max(0, Math.ceil(timerRemainingMs / 1000));
+        const mins = Math.floor(remainingSec / 60);
+        const secs = remainingSec % 60;
+        timerDisplayEl.textContent = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+
+        const progress = timerTotalSec > 0 ? Math.max(0, timerRemainingMs / (timerTotalSec * 1000)) : 0;
+        const offset = RING_CIRCUMFERENCE * (1 - progress);
+        timerRingEl.style.strokeDashoffset = String(offset);
+      }
+
+      function tickTimer() {
+        if (!timerRunning || !timerEndTimestamp) return;
+        timerRemainingMs = timerEndTimestamp - Date.now();
+
+        if (timerRemainingMs <= 0) {
+          timerRemainingMs = 0;
+          updateTimerUI();
+          if (navigator.vibrate) {
+            navigator.vibrate([250, 120, 250]);
+          }
+          setTimeout(() => {
+            closeTimerPopup(true);
+          }, 350);
+        } else {
+          updateTimerUI();
+        }
+      }
+
+      function toggleTimer() {
+        if (timerRunning) {
+          // Pause
+          timerRemainingMs = Math.max(0, timerEndTimestamp - Date.now());
+          stopTimerInterval();
+          releaseWakeLock();
+          timerRunning = false;
+          timerEndTimestamp = null;
+          timerStartBtn.textContent = 'Reprendre';
+        } else {
+          // Démarrage
+          if (timerRemainingMs <= 0) {
+            timerRemainingMs = timerTotalSec * 1000;
+          }
+          timerEndTimestamp = Date.now() + timerRemainingMs;
+          timerRunning = true;
+          timerStartBtn.textContent = 'Pause';
+          requestWakeLock();
+          timerInterval = setInterval(tickTimer, 200);
+        }
+      }
+
+      // Écouteurs d'événements
+      prevDayBtn.addEventListener('click', () => {
+        if (!isRolling && currentDay > 1) {
+          currentDay--;
+          renderDay();
+        }
+      });
+
+      nextDayBtn.addEventListener('click', () => {
+        if (!isRolling && currentDay < 25) {
+          currentDay++;
+          renderDay();
+        }
+      });
+
+      mainBtn.addEventListener('click', handleMainAction);
+      timerStartBtn.addEventListener('click', toggleTimer);
+      timerSkipBtn.addEventListener('click', () => {
+        closeTimerPopup(false);
+      });
+
+      // Initialisation
+      buildClassicDie(die1El);
+      buildClassicDie(die2El);
+      buildMultDie(dieMultEl);
+      renderDay();
+    })();
+  </script>
+</body>
+</html>
