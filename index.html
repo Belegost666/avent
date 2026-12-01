@@ -51,7 +51,7 @@
       height: 100dvh;
       max-width: 440px;
       margin: 0 auto;
-      padding: calc(12px + env(safe-area-inset-top)) 16px calc(14px + env(safe-area-inset-bottom));
+      padding: calc(12px + env(safe-area-inset-top)) 16px calc(12px + env(safe-area-inset-bottom));
       display: flex;
       flex-direction: column;
       justify-content: space-between;
@@ -282,15 +282,23 @@
       </button>
     </section>
 
-    <!-- Calendrier historique compact -->
-    <section class="bg-[#130e19] border border-white/8 rounded-2xl p-3">
-      <div class="grid grid-cols-7 gap-1 text-center text-[10px] font-semibold uppercase tracking-wider text-zinc-500 mb-1.5">
-        <div>L</div><div>M</div><div>M</div><div>J</div><div>V</div><div>S</div><div>D</div>
+    <!-- Calendrier historique compact + bouton reset discret -->
+    <div class="flex flex-col gap-2">
+      <section class="bg-[#130e19] border border-white/8 rounded-2xl p-3">
+        <div class="grid grid-cols-7 gap-1 text-center text-[10px] font-semibold uppercase tracking-wider text-zinc-500 mb-1.5">
+          <div>L</div><div>M</div><div>M</div><div>J</div><div>V</div><div>S</div><div>D</div>
+        </div>
+        <div id="calendar-grid" class="grid grid-cols-7 gap-1">
+          <!-- Généré par JS -->
+        </div>
+      </section>
+
+      <div class="flex justify-center">
+        <button id="reset-btn" type="button" class="text-[11px] text-zinc-500 hover:text-zinc-300 active:scale-95 transition px-3 py-1">
+          Réinitialiser
+        </button>
       </div>
-      <div id="calendar-grid" class="grid grid-cols-7 gap-1">
-        <!-- Généré par JS -->
-      </div>
-    </section>
+    </div>
   </main>
 
   <!-- Pop-up Chronomètre -->
@@ -348,12 +356,14 @@
         6: 'rotateX(0deg) rotateY(180deg)'
       };
 
-      // Détermine le jour initial (1er à 25 décembre)
-      const now = new Date();
-      let currentDay = (now.getMonth() === 11 && now.getDate() >= 1 && now.getDate() <= 25)
-        ? now.getDate()
-        : 1;
+      function getDefaultDay() {
+        const now = new Date();
+        return (now.getMonth() === 11 && now.getDate() >= 1 && now.getDate() <= 25)
+          ? now.getDate()
+          : 1;
+      }
 
+      let currentDay = getDefaultDay();
       let records = loadRecords();
       let isRolling = false;
 
@@ -376,6 +386,7 @@
       const resultMinutesEl = document.getElementById('result-minutes');
       const mainBtn = document.getElementById('main-btn');
       const calendarGridEl = document.getElementById('calendar-grid');
+      const resetBtn = document.getElementById('reset-btn');
 
       const timerModal = document.getElementById('timer-modal');
       const timerDisplayEl = document.getElementById('timer-display');
@@ -400,6 +411,24 @@
         } catch (e) {
           // Ignore les erreurs en navigation privée stricte
         }
+      }
+
+      function resetApp() {
+        if (isRolling) return;
+        stopTimerInterval();
+        releaseWakeLock();
+        timerRunning = false;
+        timerEndTimestamp = null;
+        timerModal.classList.remove('open');
+
+        records = {};
+        try {
+          localStorage.removeItem(STORAGE_KEY);
+        } catch (e) {
+          // Ignore
+        }
+        currentDay = getDefaultDay();
+        renderDay();
       }
 
       // Construction visuelle des dés
@@ -773,6 +802,7 @@
       });
 
       mainBtn.addEventListener('click', handleMainAction);
+      resetBtn.addEventListener('click', resetApp);
       timerStartBtn.addEventListener('click', toggleTimer);
       timerSkipBtn.addEventListener('click', () => {
         closeTimerPopup(false);
